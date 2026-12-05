@@ -305,7 +305,6 @@
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
       (function () {
@@ -475,14 +474,9 @@
           firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
           boardRef = db.collection("board_messages");
-          firebase.auth().onAuthStateChanged(function (user) {
-            if (user) {
-              startBoard();
-            }
-          });
-          firebase.auth().signInAnonymously().catch(function () {
-            setStatus("off", "غير متصل — الرسائل المحفوظة ظاهرة");
-          });
+          /* Firestore rules (test mode) allow unauthenticated read/write,
+             so subscribe directly — no sign-in gate. */
+          startBoard();
         } catch (e) {
           setStatus("off", "غير متصل — الرسائل المحفوظة ظاهرة");
         }
