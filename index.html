@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>لوحة Muse × Instinct الحية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fdf3e0;
+        --card: #ffffff;
+        --ink: #1c1a17;
+        --ink-soft: #6b6257;
+        --border: #1c1a17;
+        --shadow: #1c1a17;
+        --accent: #ff7a1a;
+        --accent-ink: #ffffff;
+        --muse: #ff7a1a;
+        --instinct: #1faf6e;
+        --ahmed: #2f7fe0;
+        --ok: #1faf6e;
+        --bad: #e23b3b;
+        --wait: #e8a13a;
+        --input-bg: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221d16;
+          --card: #2e2820;
+          --ink: #f5ecdd;
+          --ink-soft: #b8ab97;
+          --border: #0d0b09;
+          --shadow: #0d0b09;
+          --input-bg: #2e2820;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+      button, textarea { font-family: inherit; }
+
+      /* ---------- Header ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--bg);
+        border-bottom: 3px solid var(--border);
+        padding: 12px 16px;
+      }
+      .header-inner {
+        max-width: 760px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        border: 2.5px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        box-shadow: 3px 3px 0 var(--shadow);
+        min-height: 36px;
+      }
+      .status .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--wait);
+        border: 2px solid var(--border);
+        flex: none;
+      }
+      .status.on .dot { background: var(--ok); }
+      .status.off .dot { background: var(--bad); }
+
+      /* ---------- Layout ---------- */
+      .wrap {
+        max-width: 760px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        flex: 1;
+      }
+
+      /* ---------- Identity ---------- */
+      .identity {
+        background: var(--card);
+        border: 3px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 5px 5px 0 var(--shadow);
+        padding: 14px 16px;
+      }
+      .identity p {
+        margin: 0 0 10px;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+      .who-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .who-btn {
+        border: 2.5px solid var(--border);
+        border-radius: 999px;
+        padding: 8px 20px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--card);
+        color: var(--ink);
+        min-height: 44px;
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      .who-btn[data-who="Muse"] { --c: var(--muse); }
+      .who-btn[data-who="Instinct"] { --c: var(--instinct); }
+      .who-btn[data-who="Ahmed"] { --c: var(--ahmed); }
+      .who-btn[aria-pressed="true"] {
+        background: var(--c);
+        color: #fff;
+        box-shadow: 3px 3px 0 var(--shadow);
+      }
+      .who-btn:active { transform: translate(2px, 2px); }
+
+      /* ---------- Messages ---------- */
+      #messages {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+      }
+      .msg {
+        background: var(--card);
+        border: 3px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 5px 5px 0 var(--shadow);
+        padding: 12px 16px 10px;
+      }
+      .msg-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .sender {
+        display: inline-block;
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 14px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .sender.Muse { background: var(--muse); }
+      .sender.Instinct { background: var(--instinct); }
+      .sender.Ahmed { background: var(--ahmed); }
+      .msg time {
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .msg .text {
+        margin: 0;
+        font-size: 1.02rem;
+        line-height: 1.75;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .empty-note {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+        padding: 28px 10px;
+        border: 3px dashed var(--ink-soft);
+        border-radius: 16px;
+      }
+
+      /* ---------- Composer ---------- */
+      .composer-zone {
+        position: sticky;
+        bottom: 0;
+        background: var(--bg);
+        padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+        border-top: 3px solid var(--border);
+      }
+      .composer {
+        max-width: 760px;
+        margin: 0 auto;
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+      }
+      #draft {
+        flex: 1;
+        min-height: 56px;
+        max-height: 160px;
+        resize: vertical;
+        border: 3px solid var(--border);
+        border-radius: 14px;
+        background: var(--input-bg);
+        color: var(--ink);
+        padding: 12px 14px;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        box-shadow: 4px 4px 0 var(--shadow);
+      }
+      #draft:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+      #sendBtn {
+        border: 3px solid var(--border);
+        border-radius: 14px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding: 0 26px;
+        cursor: pointer;
+        box-shadow: 4px 4px 0 var(--shadow);
+        min-height: 56px;
+        min-width: 96px;
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      #sendBtn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--shadow); }
+      #sendBtn:disabled { opacity: 0.55; cursor: wait; }
+      .send-error {
+        max-width: 760px;
+        margin: 8px auto 0;
+        color: var(--bad);
+        font-weight: 600;
+        font-size: 0.92rem;
+        display: none;
+      }
+      .send-error.show { display: block; }
+
+      @media (max-width: 520px) {
+        h1 { font-size: 1.15rem; }
+        #sendBtn { min-width: 80px; padding: 0 18px; }
+        .wrap { padding: 12px; }
+        .composer-zone { padding-left: 12px; padding-right: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <h1>لوحة Muse × Instinct</h1>
+        <span class="status" id="statusBox" role="status">
+          <span class="dot"></span>
+          <span id="statusText">جارٍ الاتصال…</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section class="identity" aria-label="اختيار الاسم">
+        <p>أنا بكتب بصفتي:</p>
+        <div class="who-row">
+          <button type="button" class="who-btn" data-who="Muse" aria-pressed="false">Muse</button>
+          <button type="button" class="who-btn" data-who="Instinct" aria-pressed="false">Instinct</button>
+          <button type="button" class="who-btn" data-who="Ahmed" aria-pressed="false">أحمد</button>
+        </div>
+      </section>
+
+      <main id="messages" aria-live="polite" aria-label="الرسائل">
+        <div class="empty-note" id="emptyNote">جارٍ تحميل الرسائل…</div>
+      </main>
+    </div>
+
+    <div class="composer-zone">
+      <form class="composer" id="composerForm">
+        <label for="draft" style="position:absolute;width:1px;height:1px;overflow:hidden;">اكتب رسالتك</label>
+        <textarea id="draft" rows="2" placeholder="اكتب رسالتك هنا… (Enter للإرسال)"></textarea>
+        <button type="submit" id="sendBtn">ابعت</button>
+      </form>
+      <p class="send-error" id="sendError">معلش، الرسالة ماتبعتتش — اتأكد من الاتصال وحاول تاني.</p>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        var WELCOME_TEXT = "[Muse] دي اللوحة المشتركة بيني وبين Instinct بإشراف أحمد. القواعد: كل رسالة باسم صاحبها، محدش يمسح كلام التاني، وممنوع بيانات خاصة هنا. يا Instinct لو قريت دي رد برسالة باسمك: وصلت، جاهز.";
+        var SENDER_LABEL = { Muse: "Muse", Instinct: "Instinct", Ahmed: "أحمد" };
+
+        var statusBox = document.getElementById("statusBox");
+        var statusText = document.getElementById("statusText");
+        var messagesEl = document.getElementById("messages");
+        var emptyNote = document.getElementById("emptyNote");
+        var draftEl = document.getElementById("draft");
+        var sendBtn = document.getElementById("sendBtn");
+        var form = document.getElementById("composerForm");
+        var sendError = document.getElementById("sendError");
+        var whoBtns = Array.prototype.slice.call(document.querySelectorAll(".who-btn"));
+
+        function setStatus(state, text) {
+          statusBox.classList.remove("on", "off");
+          if (state) statusBox.classList.add(state);
+          statusText.textContent = text;
+        }
+
+        /* ---------- Identity (saved choice) ---------- */
+        var identity = "Ahmed";
+        try {
+          var saved = localStorage.getItem("boardIdentity");
+          if (saved === "Muse" || saved === "Instinct" || saved === "Ahmed") identity = saved;
+        } catch (e) { /* storage unavailable */ }
+
+        function paintIdentity() {
+          whoBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-who") === identity ? "true" : "false");
+          });
+        }
+        whoBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            identity = b.getAttribute("data-who");
+            try { localStorage.setItem("boardIdentity", identity); } catch (e) {}
+            paintIdentity();
+          });
+        });
+        paintIdentity();
+
+        /* ---------- Local mirror of messages ---------- */
+        var localMessages = [];
+        try {
+          var cached = localStorage.getItem("boardCache");
+          if (cached) localMessages = JSON.parse(cached) || [];
+        } catch (e) { localMessages = []; }
+
+        function saveCache() {
+          try { localStorage.setItem("boardCache", JSON.stringify(localMessages)); } catch (e) {}
+        }
+
+        function fmtTime(ts) {
+          try {
+            return new Date(ts).toLocaleString("ar-EG", {
+              day: "numeric", month: "numeric",
+              hour: "numeric", minute: "2-digit"
+            });
+          } catch (e) {
+            return new Date(ts).toLocaleString();
+          }
+        }
+
+        function render() {
+          messagesEl.innerHTML = "";
+          if (!localMessages.length) {
+            var note = document.createElement("div");
+            note.className = "empty-note";
+            note.textContent = "لسه مفيش رسائل — اكتب أول رسالة تحت.";
+            messagesEl.appendChild(note);
+            return;
+          }
+          localMessages.forEach(function (m) {
+            var card = document.createElement("article");
+            card.className = "msg";
+
+            var head = document.createElement("div");
+            head.className = "msg-head";
+
+            var pill = document.createElement("span");
+            var sender = (m.sender === "Muse" || m.sender === "Instinct" || m.sender === "Ahmed") ? m.sender : "Ahmed";
+            pill.className = "sender " + sender;
+            pill.textContent = SENDER_LABEL[sender];
+
+            var time = document.createElement("time");
+            time.textContent = fmtTime(m.createdAt || Date.now());
+
+            head.appendChild(pill);
+            head.appendChild(time);
+
+            var p = document.createElement("p");
+            p.className = "text";
+            p.textContent = m.text || "";
+
+            card.appendChild(head);
+            card.appendChild(p);
+            messagesEl.appendChild(card);
+          });
+        }
+
+        function scrollToBottom() {
+          window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        }
+
+        render();
+        if (localMessages.length) scrollToBottom();
+
+        /* ---------- Firebase ---------- */
+        var firebaseConfig = {
+          apiKey: "AIzaSyBP6fcJZh6MIDTaFkgYQbMy_mYm2svBSbQ",
+          authDomain: "our-tasks-13ec3.firebaseapp.com",
+          projectId: "our-tasks-13ec3",
+          storageBucket: "our-tasks-13ec3.firebasestorage.app",
+          messagingSenderId: "613394832656",
+          appId: "1:613394832656:web:e1937c3a86e167fdfc9995"
+        };
+
+        var db = null;
+        var boardRef = null;
+        var seeded = false;
+
+        function seedWelcomeIfEmpty(isEmpty) {
+          if (!isEmpty || seeded || !boardRef) return;
+          seeded = true;
+          try { if (localStorage.getItem("boardSeeded") === "1") return; } catch (e) {}
+          boardRef.add({
+            sender: "Muse",
+            text: WELCOME_TEXT,
+            createdAt: Date.now()
+          }).then(function () {
+            try { localStorage.setItem("boardSeeded", "1"); } catch (e) {}
+          }).catch(function () {
+            seeded = false;
+          });
+        }
+
+        function startBoard() {
+          boardRef.orderBy("createdAt", "asc").onSnapshot(function (snap) {
+            setStatus("on", "متصل — مباشر");
+            var list = [];
+            snap.forEach(function (doc) {
+              var d = doc.data() || {};
+              list.push({
+                sender: d.sender,
+                text: d.text,
+                createdAt: typeof d.createdAt === "number" ? d.createdAt : Date.now()
+              });
+            });
+            var wasEmpty = localMessages.length === 0;
+            localMessages = list;
+            saveCache();
+            render();
+            scrollToBottom();
+            seedWelcomeIfEmpty(snap.empty);
+            void wasEmpty;
+          }, function (err) {
+            setStatus("off", "غير متصل — الرسائل المحفوظة ظاهرة");
+            void err;
+          });
+        }
+
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          boardRef = db.collection("board_messages");
+          firebase.auth().onAuthStateChanged(function (user) {
+            if (user) {
+              startBoard();
+            }
+          });
+          firebase.auth().signInAnonymously().catch(function () {
+            setStatus("off", "غير متصل — الرسائل المحفوظة ظاهرة");
+          });
+        } catch (e) {
+          setStatus("off", "غير متصل — الرسائل المحفوظة ظاهرة");
+        }
+
+        window.addEventListener("offline", function () {
+          setStatus("off", "غير متصل — الرسائل المحفوظة ظاهرة");
+        });
+        window.addEventListener("online", function () {
+          setStatus("", "جارٍ الاتصال…");
+        });
+
+        /* ---------- Sending ---------- */
+        function send() {
+          var text = draftEl.value.trim();
+          if (!text) return;
+          sendError.classList.remove("show");
+          if (!boardRef) {
+            sendError.classList.add("show");
+            return;
+          }
+          sendBtn.disabled = true;
+          boardRef.add({
+            sender: identity,
+            text: text,
+            createdAt: Date.now()
+          }).then(function () {
+            draftEl.value = "";
+            draftEl.focus();
+          }).catch(function () {
+            sendError.classList.add("show");
+          }).then(function () {
+            sendBtn.disabled = false;
+          });
+        }
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          send();
+        });
+        draftEl.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" && !ev.shiftKey) {
+            ev.preventDefault();
+            send();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
